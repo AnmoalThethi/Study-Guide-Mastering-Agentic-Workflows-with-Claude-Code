@@ -1,0 +1,1285 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mastering Agentic Workflows with Claude Code - Interactive Study Guide</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Font Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #e2e8f0;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #94a3b8;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+
+        /* 3D Flashcard Flip Style */
+        .perspective-1000 {
+            perspective: 1000px;
+        }
+        .transform-style-3d {
+            transform-style: preserve-3d;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .backface-hidden {
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
+        .rotate-y-180 {
+            transform: rotateY(180deg);
+        }
+
+        /* Gradient Text */
+        .gradient-text {
+            background: linear-gradient(135deg, #1d4ed8 0%, #6d28d9 50%, #be185d 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Toast notification */
+        #toast {
+            transition: all 0.3s ease-in-out;
+            transform: translateY(100px);
+            opacity: 0;
+        }
+        #toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fadeIn {
+            animation: fadeIn 0.25s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-800 antialiased selection:bg-indigo-500 selection:text-white">
+
+    <!-- HEADER -->
+    <header class="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-slate-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+                <div class="flex items-center space-x-3">
+                    <div class="p-2 bg-indigo-50 border border-indigo-200 rounded-xl text-indigo-600 shadow-xs">
+                        <i class="fa-solid fa-robot text-xl sm:text-2xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-base sm:text-lg font-bold gradient-text leading-tight">Mastering Agentic Workflows</h1>
+                        <p class="text-xs text-slate-500 font-medium">Interactive Study Guide & Learning Workbench</p>
+                    </div>
+                </div>
+
+                <!-- Breadcrumb Navigation Bar -->
+                <nav class="flex items-center gap-1 sm:gap-2 overflow-x-auto py-1 text-xs font-medium text-slate-600">
+                    <a href="#overview-section" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition flex items-center gap-1.5 whitespace-nowrap border border-slate-200">
+                        <i class="fa-solid fa-bullseye text-indigo-600"></i> Aims
+                    </a>
+                    <a href="#quiz-section" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition flex items-center gap-1.5 whitespace-nowrap border border-slate-200">
+                        <i class="fa-solid fa-clipboard-question text-purple-600"></i> Part 1: Quiz
+                    </a>
+                    <a href="#biz-section" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition flex items-center gap-1.5 whitespace-nowrap border border-slate-200">
+                        <i class="fa-solid fa-pen-to-square text-amber-600"></i> Part 2: Business
+                    </a>
+                    <a href="#flashcards-section" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition flex items-center gap-1.5 whitespace-nowrap border border-slate-200">
+                        <i class="fa-solid fa-puzzle-piece text-pink-600"></i> Part 3: Matching
+                    </a>
+                </nav>
+            </div>
+
+            <!-- Global Mastery Progress Bar -->
+            <div class="mt-2.5 pt-2 border-t border-slate-200 flex items-center justify-between text-xs">
+                <span class="text-slate-600 flex items-center gap-1.5 font-semibold">
+                    <i class="fa-solid fa-chart-line text-indigo-600"></i> Mastery Progress:
+                </span>
+                <div class="flex-1 mx-3 bg-slate-200 rounded-full h-2.5 overflow-hidden border border-slate-300">
+                    <div id="overall-progress" class="bg-gradient-to-r from-indigo-600 via-purple-600 to-emerald-500 h-full w-0 transition-all duration-500"></div>
+                </div>
+                <span id="progress-text" class="text-indigo-700 font-bold font-mono">0%</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT CONTAINER -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-12">
+
+        <!-- OVERVIEW & OBJECTIVES -->
+        <section id="overview-section" class="bg-gradient-to-br from-indigo-50/70 via-white to-purple-50/50 rounded-2xl border border-indigo-100 p-6 sm:p-8 shadow-sm relative overflow-hidden">
+            <div class="absolute -right-16 -top-16 w-64 h-64 bg-indigo-200/30 rounded-full blur-3xl pointer-events-none"></div>
+            
+            <div class="relative z-10 space-y-4">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-100 border border-indigo-200 text-indigo-800 text-xs font-bold uppercase tracking-wider">
+                    <i class="fa-solid fa-graduation-cap text-indigo-600"></i> Interactive Module Guide
+                </div>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+                    Study Guide: Mastering Agentic Workflows with Claude Code
+                </h2>
+                <p class="text-slate-600 text-sm sm:text-base leading-relaxed max-w-4xl font-normal">
+                    Welcome to the interactive learning resource for autonomous AI software engineering. This study guide provides a comprehensive review of the concepts and technical configurations required to build AI agents using <strong class="text-slate-900">Claude Code</strong> within <strong class="text-slate-900">Visual Studio Code (VS Code)</strong>. It focuses on moving beyond basic chat (Level 1) and step-by-step guided building (Level 2) toward autonomous, goal-oriented "agentic" workflows (Level 3).
+                </p>
+
+                <!-- Objective 3D Flip Cards Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 pt-4">
+                    <!-- Objective 1 Flip Card -->
+                    <div class="perspective-1000 h-60 cursor-pointer group" onclick="this.querySelector('.card-inner').classList.toggle('rotate-y-180')">
+                        <div class="card-inner transform-style-3d relative w-full h-full rounded-2xl transition-transform duration-500 shadow-md border border-indigo-200 bg-white hover:border-indigo-400">
+                            <!-- FRONT -->
+                            <div class="backface-hidden absolute inset-0 rounded-2xl p-6 flex flex-col items-center justify-between bg-gradient-to-br from-indigo-50/80 via-white to-indigo-100/60 border border-indigo-200 text-center select-none">
+                                <span class="px-3.5 py-1 rounded-full bg-indigo-100 border border-indigo-200 text-indigo-800 text-xs font-extrabold tracking-widest uppercase">
+                                    Objective 1
+                                </span>
+                                <div class="my-auto p-4 bg-indigo-100 rounded-2xl text-indigo-600 border border-indigo-200 shadow-sm group-hover:scale-110 transition-transform duration-300">
+                                    <i class="fa-solid fa-bullseye text-5xl"></i>
+                                </div>
+                                <div class="text-[11px] text-slate-500 font-medium flex items-center gap-1.5 pt-1">
+                                    <i class="fa-solid fa-rotate text-indigo-600"></i> Click to flip objective
+                                </div>
+                            </div>
+                            <!-- REVERSE -->
+                            <div class="backface-hidden rotate-y-180 absolute inset-0 rounded-2xl p-6 flex flex-col justify-between bg-gradient-to-br from-indigo-700 via-indigo-800 to-slate-900 border border-indigo-600 text-left text-white select-none shadow-xl">
+                                <div>
+                                    <div class="flex items-center justify-between pb-2 mb-2 border-b border-indigo-500/40">
+                                        <h3 class="text-base font-bold text-indigo-200 flex items-center gap-2">
+                                            <i class="fa-solid fa-bullseye text-indigo-300"></i> Objective 1
+                                        </h3>
+                                        <span class="text-[10px] text-indigo-300 font-mono uppercase tracking-wider">Details</span>
+                                    </div>
+                                    <p class="text-sm text-indigo-50 leading-relaxed font-normal pt-1">
+                                        Master Level 3 agentic mechanics: multi-step planning, autonomous decision-making, and proactive clarification.
+                                    </p>
+                                </div>
+                                <div class="text-[11px] text-indigo-300 font-medium flex items-center justify-end gap-1.5 pt-2 border-t border-indigo-600/50">
+                                    <i class="fa-solid fa-rotate"></i> Click to flip back
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Objective 2 Flip Card -->
+                    <div class="perspective-1000 h-60 cursor-pointer group" onclick="this.querySelector('.card-inner').classList.toggle('rotate-y-180')">
+                        <div class="card-inner transform-style-3d relative w-full h-full rounded-2xl transition-transform duration-500 shadow-md border border-purple-200 bg-white hover:border-purple-400">
+                            <!-- FRONT -->
+                            <div class="backface-hidden absolute inset-0 rounded-2xl p-6 flex flex-col items-center justify-between bg-gradient-to-br from-purple-50/80 via-white to-purple-100/60 border border-purple-200 text-center select-none">
+                                <span class="px-3.5 py-1 rounded-full bg-purple-100 border border-purple-200 text-purple-800 text-xs font-extrabold tracking-widest uppercase">
+                                    Objective 2
+                                </span>
+                                <div class="my-auto p-4 bg-purple-100 rounded-2xl text-purple-600 border border-purple-200 shadow-sm group-hover:scale-110 transition-transform duration-300">
+                                    <i class="fa-solid fa-sliders text-5xl"></i>
+                                </div>
+                                <div class="text-[11px] text-slate-500 font-medium flex items-center gap-1.5 pt-1">
+                                    <i class="fa-solid fa-rotate text-purple-600"></i> Click to flip objective
+                                </div>
+                            </div>
+                            <!-- REVERSE -->
+                            <div class="backface-hidden rotate-y-180 absolute inset-0 rounded-2xl p-6 flex flex-col justify-between bg-gradient-to-br from-purple-700 via-purple-800 to-slate-900 border border-purple-600 text-left text-white select-none shadow-xl">
+                                <div>
+                                    <div class="flex items-center justify-between pb-2 mb-2 border-b border-purple-500/40">
+                                        <h3 class="text-base font-bold text-purple-200 flex items-center gap-2">
+                                            <i class="fa-solid fa-sliders text-purple-300"></i> Objective 2
+                                        </h3>
+                                        <span class="text-[10px] text-purple-300 font-mono uppercase tracking-wider">Details</span>
+                                    </div>
+                                    <p class="text-sm text-purple-50 leading-relaxed font-normal pt-1">
+                                        Architect project context using <code class="text-amber-300 bg-purple-900/60 px-1 py-0.5 rounded border border-purple-500/50">claude.md</code>, Plan Mode, effort levels, and automatic memory.
+                                    </p>
+                                </div>
+                                <div class="text-[11px] text-purple-300 font-medium flex items-center justify-end gap-1.5 pt-2 border-t border-purple-600/50">
+                                    <i class="fa-solid fa-rotate"></i> Click to flip back
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Objective 3 Flip Card -->
+                    <div class="perspective-1000 h-60 cursor-pointer group" onclick="this.querySelector('.card-inner').classList.toggle('rotate-y-180')">
+                        <div class="card-inner transform-style-3d relative w-full h-full rounded-2xl transition-transform duration-500 shadow-md border border-emerald-200 bg-white hover:border-emerald-400">
+                            <!-- FRONT -->
+                            <div class="backface-hidden absolute inset-0 rounded-2xl p-6 flex flex-col items-center justify-between bg-gradient-to-br from-emerald-50/80 via-white to-emerald-100/60 border border-emerald-200 text-center select-none">
+                                <span class="px-3.5 py-1 rounded-full bg-emerald-100 border border-emerald-200 text-emerald-800 text-xs font-extrabold tracking-widest uppercase">
+                                    Objective 3
+                                </span>
+                                <div class="my-auto p-4 bg-emerald-100 rounded-2xl text-emerald-600 border border-emerald-200 shadow-sm group-hover:scale-110 transition-transform duration-300">
+                                    <i class="fa-solid fa-arrows-rotate text-5xl"></i>
+                                </div>
+                                <div class="text-[11px] text-slate-500 font-medium flex items-center gap-1.5 pt-1">
+                                    <i class="fa-solid fa-rotate text-emerald-600"></i> Click to flip objective
+                                </div>
+                            </div>
+                            <!-- REVERSE -->
+                            <div class="backface-hidden rotate-y-180 absolute inset-0 rounded-2xl p-6 flex flex-col justify-between bg-gradient-to-br from-emerald-700 via-emerald-800 to-slate-900 border border-emerald-600 text-left text-white select-none shadow-xl">
+                                <div>
+                                    <div class="flex items-center justify-between pb-2 mb-2 border-b border-emerald-500/40">
+                                        <h3 class="text-base font-bold text-emerald-200 flex items-center gap-2">
+                                            <i class="fa-solid fa-arrows-rotate text-emerald-300"></i> Objective 3
+                                        </h3>
+                                        <span class="text-[10px] text-emerald-300 font-mono uppercase tracking-wider">Details</span>
+                                    </div>
+                                    <p class="text-sm text-emerald-50 leading-relaxed font-normal pt-1">
+                                        Apply iterative feedback loops, rollback safeties, and workflow markdown files over raw plugins.
+                                    </p>
+                                </div>
+                                <div class="text-[11px] text-emerald-300 font-medium flex items-center justify-end gap-1.5 pt-2 border-t border-emerald-600/50">
+                                    <i class="fa-solid fa-rotate"></i> Click to flip back
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PART 1: COMPREHENSIVE REVIEW QUIZ -->
+        <section id="quiz-section" class="space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-4">
+                <div>
+                    <div class="inline-flex items-center gap-2 text-xs font-bold text-purple-700 uppercase tracking-wider mb-1">
+                        <i class="fa-solid fa-layer-group"></i> Part 1
+                    </div>
+                    <h2 class="text-2xl font-bold text-slate-900 flex items-center gap-2">
+                        Comprehensive Review Quiz
+                    </h2>
+                    <p class="text-xs text-slate-500">Test your knowledge. Click to reveal answer summaries and mark questions as mastered.</p>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <button onclick="toggleAllQuizAnswers()" class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 text-xs font-semibold text-slate-700 border border-slate-300 transition flex items-center gap-2 shadow-xs">
+                        <i class="fa-solid fa-eye text-indigo-600"></i> Toggle All Answers
+                    </button>
+                </div>
+            </div>
+
+            <!-- Quiz Questions Grid Container -->
+            <div id="quiz-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Dynamically Rendered by JavaScript -->
+            </div>
+        </section>
+
+        <!-- PART 2: BUSINESS QUESTIONS & INTERACTIVE DRAFTING WORKBENCH -->
+        <section id="biz-section" class="space-y-6">
+            <div class="border-b border-slate-200 pb-4">
+                <div class="inline-flex items-center gap-2 text-xs font-bold text-amber-700 uppercase tracking-wider mb-1">
+                    <i class="fa-solid fa-briefcase"></i> Part 2
+                </div>
+                <h2 class="text-2xl font-bold text-slate-900">Business Essay & Reflection Workbench</h2>
+                <p class="text-xs text-slate-500 mt-1">
+                    Draft your long-form analytical responses directly into the interactive text editor. Save your work locally or download it for offline use, then toggle the incremental reveal panels to compare your work against model framework phases.
+                </p>
+            </div>
+
+            <!-- Instructions Notice Banner -->
+            <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex items-start gap-3.5 text-xs text-amber-900 shadow-xs">
+                <i class="fa-solid fa-circle-info text-amber-600 text-lg shrink-0 mt-0.5"></i>
+                <div class="space-y-1">
+                    <h4 class="font-bold text-amber-900">How to Use This Section:</h4>
+                    <ol class="list-decimal list-inside space-y-1 text-slate-700">
+                        <li><strong>Select a Business Question:</strong> Click through Tabs 1–5 below to switch prompts.</li>
+                        <li><strong>Draft Your Response:</strong> Type your analysis in the response box provided for each prompt.</li>
+                        <li><strong>Save Offline:</strong> Click <code class="text-amber-900 bg-amber-100 px-1 py-0.5 rounded font-mono">Save Draft</code> to store text in your browser, or <code class="text-amber-900 bg-amber-100 px-1 py-0.5 rounded font-mono">Download .txt</code> to keep a local file copy (contents are reset if you exit without saving).</li>
+                        <li><strong>Incremental Reveal:</strong> Click <em>"Considerations When Answering"</em> to reveal model answer phases. Only one phase accordion will remain open at a time as you explore each step.</li>
+                    </ol>
+                </div>
+            </div>
+
+            <!-- Tab Buttons Container -->
+            <div class="flex items-center gap-2 overflow-x-auto pb-2 border-b border-slate-200" id="biz-tabs-header">
+                <!-- Tabs 1 to 5 dynamically updated -->
+            </div>
+
+            <!-- Active Tab Workspace -->
+            <div id="biz-workspace" class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-6">
+                <!-- Dynamically Rendered Content for Active Tab -->
+            </div>
+        </section>
+
+        <!-- PART 3: INTERACTIVE DRAG & DROP GLOSSARY MATCHING -->
+        <section id="flashcards-section" class="space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-4">
+                <div>
+                    <div class="inline-flex items-center gap-2 text-xs font-bold text-pink-700 uppercase tracking-wider mb-1">
+                        <i class="fa-solid fa-puzzle-piece"></i> Part 3
+                    </div>
+                    <h2 class="text-2xl font-bold text-slate-900">Glossary Matching Challenge (Drag & Drop)</h2>
+                    <p class="text-xs text-slate-500">Drag each key term on the left to its matching definition on the right. Incorrect attempts will snap back to the pool!</p>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <button onclick="shuffleGlossaryTerms()" class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 text-xs font-semibold text-slate-700 border border-slate-300 transition flex items-center gap-2 shadow-xs">
+                        <i class="fa-solid fa-shuffle text-pink-600"></i> Shuffle Terms
+                    </button>
+                    <button onclick="resetGlossaryMatching()" class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 text-xs font-semibold text-slate-700 border border-slate-300 transition flex items-center gap-2 shadow-xs">
+                        <i class="fa-solid fa-rotate-right text-indigo-600"></i> Reset
+                    </button>
+                </div>
+            </div>
+
+            <!-- Activity Progress & Score Bar -->
+            <div class="bg-white border border-slate-200 p-4 rounded-xl flex items-center justify-between text-xs shadow-xs">
+                <span class="text-slate-700 font-semibold flex items-center gap-2">
+                    <i class="fa-solid fa-trophy text-amber-500"></i> Matches Found:
+                    <span id="match-score" class="text-pink-600 font-bold font-mono text-sm">0 / 10</span>
+                </span>
+                <div class="flex-1 mx-4 bg-slate-200 rounded-full h-2.5 overflow-hidden border border-slate-300">
+                    <div id="matching-progress-bar" class="bg-gradient-to-r from-pink-500 via-purple-600 to-emerald-500 h-full w-0 transition-all duration-300"></div>
+                </div>
+                <span id="matching-status-badge" class="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-slate-100 text-slate-600 border border-slate-300">
+                    In Progress
+                </span>
+            </div>
+
+            <!-- Drag & Drop Interactive Board -->
+            <div id="glossary-matching-board" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Dynamically Rendered by JS -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="mt-16 bg-slate-100 border-t border-slate-200 py-8 px-4 sm:px-6 lg:px-8 text-center text-xs text-slate-600">
+        <div class="max-w-7xl mx-auto space-y-3">
+            <div class="flex justify-center items-center gap-2 text-slate-700 font-medium">
+                <span>Designed by Anmoal Thethi</span>
+                <span class="text-slate-400">•</span>
+                <a href="https://www.linkedin.com/notifications/?filter=all" target="_blank" rel="noopener noreferrer" class="text-indigo-600 hover:text-indigo-800 transition flex items-center gap-1 font-semibold">
+                    <i class="fa-brands fa-linkedin text-indigo-600"></i> LinkedIn Profile
+                </a>
+            </div>
+            <p class="text-slate-500">
+                Mastering Agentic Workflows with Claude Code • Single-Page Interactive Learning Guide
+            </p>
+        </div>
+    </footer>
+
+    <!-- TOAST NOTIFICATION CONTAINER -->
+    <div id="toast" class="fixed bottom-6 right-6 z-50 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-2xl border border-slate-700 flex items-center gap-3 text-xs font-semibold">
+        <i id="toast-icon" class="fa-solid fa-circle-check text-base text-emerald-400"></i>
+        <span id="toast-msg">Notification message</span>
+    </div>
+
+    <script>
+        /* ------------------------------------------------------------------
+           DATA STRUCTURES & STATE
+        ------------------------------------------------------------------ */
+
+        // Glossary Key Terms Data
+        const glossaryData = [
+            {
+                id: "term-1",
+                term: "Agentic Workflow",
+                definition: "A level of AI interaction where the user provides a goal and the AI autonomously determines the steps, tools, and adjustments needed to reach that goal.",
+                icon: "fa-robot"
+            },
+            {
+                id: "term-2",
+                term: "Automatic Memory",
+                definition: "A feature where Claude Code learns from project interactions over time and recalls that information in future sessions to improve accuracy and personalization.",
+                icon: "fa-brain"
+            },
+            {
+                id: "term-3",
+                term: "Claude Code",
+                definition: "An AI extension used within VS Code that can read/write files, run terminal commands, and perform web searches to execute tasks.",
+                icon: "fa-terminal"
+            },
+            {
+                id: "term-4",
+                term: "claude.md",
+                definition: "A critical markdown file placed in the root of a project that provides persistent context, rules, and preferences to the AI agent.",
+                icon: "fa-file-code"
+            },
+            {
+                id: "term-5",
+                term: "Effort Levels",
+                definition: "Settings (Low, Medium, High) that adjust the intensity of the AI's reasoning process based on the complexity of the task.",
+                icon: "fa-sliders"
+            },
+            {
+                id: "term-6",
+                term: "MCP (Model Context Protocol)",
+                definition: "A protocol used to connect the AI agent to external services such as Gmail, Notion, or various databases.",
+                icon: "fa-plug"
+            },
+            {
+                id: "term-7",
+                term: "Plan Mode",
+                definition: "A specialized state in Claude Code that allows the AI to outline its intended actions without making any actual changes to the project files.",
+                icon: "fa-map"
+            },
+            {
+                id: "term-8",
+                term: "Project Structure",
+                definition: "A section in claude.md that tells the agent where specific files (e.g., workflows, outputs, resources) should be stored.",
+                icon: "fa-folder-tree"
+            },
+            {
+                id: "term-9",
+                term: "Rollback",
+                definition: "A safety feature that allows users to undo a specific point in the AI conversation and reverse any file changes associated with that step.",
+                icon: "fa-rotate-left"
+            },
+            {
+                id: "term-10",
+                term: "Workflow File (.md)",
+                definition: "A plain-English markdown file that acts as a 'recipe,' describing a step-by-step process for the agent to follow when completing a specific type of task.",
+                icon: "fa-scroll"
+            }
+        ];
+
+        // Global State Variables
+        let activeBizTab = 1;
+        let modelAnswerRevealed = false;
+        let openPhases = new Set();
+        let masteredQuizItems = new Set();
+        let openQuizCards = new Set();
+
+        let termOrder = [];
+        let targetOrder = [];
+        let matchedPairs = new Map();
+        let activeDragCard = null;
+        let dragInitialX = 0;
+        let dragInitialY = 0;
+
+        // PART 1: Quiz Data
+        const quizData = [
+            {
+                id: 1,
+                question: "What defines an 'agentic workflow' (Level 3) compared to standard AI chat or building?",
+                answer: "An agentic workflow involves describing a high-level goal to the AI and allowing it to figure out the necessary steps on its own. Unlike Level 1 (chat) or Level 2 (guided building), the AI acts as an experienced employee that makes decisions, picks its own tools, and adapts its plan as it gathers information.",
+                summary: "Goal-oriented autonomy where the AI figures out steps and adapts to findings.",
+                icon: "fa-brain"
+            },
+            {
+                id: 2,
+                question: "What are the three specific characteristics that make an AI interaction 'agentic'?",
+                answer: "To be considered agentic, the AI must follow a multi-step process rather than answering a single question and make autonomous decisions by pivoting if an approach fails. Additionally, it must ask clarifying questions to resolve uncertainty rather than making assumptions about the user's intent.",
+                summary: "Following a process, making autonomous decisions, and asking clarifying questions.",
+                icon: "fa-list-check"
+            },
+            {
+                id: 3,
+                question: "Why is Visual Studio Code (VS Code) preferred over a raw terminal for building AI agents?",
+                answer: "VS Code provides a superior experience because it allows the user to see the file explorer, the code, and the Claude Code panel in a single interface. This visual feedback is essential for watching the agent create folders and documents in real-time as it executes its plan.",
+                summary: "Provides visual confirmation of file/folder creation and a unified workspace for chat and code.",
+                icon: "fa-code"
+            },
+            {
+                id: 4,
+                question: "What is the purpose of the claude.md file in an agentic project?",
+                answer: "The claude.md file serves as an onboarding document that provides the agent with project context, information about the user, specific operating rules, and the desired project structure. It ensures the agent understands preferences and constraints automatically every time a session starts, eliminating the need for repetitive instructions.",
+                summary: "Acts as a persistent onboarding document for project context, rules, and user preferences.",
+                icon: "fa-file-code"
+            },
+            {
+                id: 5,
+                question: "How does 'Plan Mode' function, and how is it accessed?",
+                answer: "Plan Mode allows Claude Code to think through and outline a task without actually modifying any files, serving as a 'dry run' for complex projects. It is toggled by pressing Shift + Tab twice within the chat panel, enabling the user to refine the agent's approach before execution begins.",
+                summary: "A non-destructive 'dry run' for planning; accessed via Shift + Tab twice.",
+                icon: "fa-map"
+            },
+            {
+                id: 6,
+                question: "Explain the three layers that make agentic workflows successful.",
+                answer: "The system is built on workflows (plain English instructions in markdown files), the agent (Claude Code itself which reasons through tasks), and tools (built-in capabilities like web search and file editing). The most critical layer is the workflow, as a well-written process is more effective than a sloppy prompt paired with advanced plugins.",
+                summary: "Workflows (recipes), the Agent (reasoning engine), and Tools (capabilities like web search).",
+                icon: "fa-cubes"
+            },
+            {
+                id: 7,
+                question: "What is 'Automatic Memory' in the context of Claude Code?",
+                answer: "Automatic memory is a feature where the agent records what it learns about a project and recalls that information in future sessions. This allows the AI to grow smarter over time, building a deeper understanding of user preferences and project organization beyond the initial claude.md file.",
+                summary: "A system that learns project-specific details over time to improve future sessions.",
+                icon: "fa-memory"
+            },
+            {
+                id: 8,
+                question: "How do 'Effort Levels' influence the agent's performance?",
+                answer: "Effort levels—categorized as low, medium, or high—control how deeply the agent reasons before responding to a prompt. Low effort is suitable for fast, simple edits, while high effort causes the agent to slow down and reason carefully for complex research or multi-step tasks.",
+                summary: "Settings (low, medium, high) that determine the depth of reasoning and speed of the AI.",
+                icon: "fa-gauge-high"
+            },
+            {
+                id: 9,
+                question: "What is the 'Rollback' feature, and when should it be used?",
+                answer: "The rollback feature allows a user to hover over a previous point in a conversation thread to undo file changes and rephrase a prompt. It serves as a safety net if the agent begins moving in the wrong direction, preventing the need to manually undo edits or restart the entire project.",
+                summary: "An undo function for conversation points that reverses file changes made by the agent.",
+                icon: "fa-rotate-left"
+            },
+            {
+                id: 10,
+                question: "Why is it important to include a 'clarifying questions' step in a workflow file?",
+                answer: "Including a step for clarifying questions ensures the agent does not waste time making incorrect assumptions about the scope or audience of a task. This check-in step leads to significantly higher quality output by aligning the agent's plan with the user's specific needs before research or writing begins.",
+                summary: "Prevents assumptions and ensures the agent is aligned with user intent before doing work.",
+                icon: "fa-comments"
+            }
+        ];
+
+        // PART 2: Business Questions Data (Verbatim from Source Document)
+        const bizQuestions = [
+            {
+                id: 1,
+                title: "Question 1: The Shift in Human-AI Dynamics",
+                subtitle: "Transitioning from Level 2 (Builder) to Level 3 (Agentic Director)",
+                prompt: "Analyze the transition from \"AI as a Builder\" (Level 2) to \"AI as an Agent\" (Level 3). Discuss how this change shifts the user's role from a micromanager to a high-level director and the implications this has for productivity.",
+                intro: "This is a fantastic essay question that gets right to the heart of the agentic mindset shift we mapped out in our instructional manual plan. Moving from Level 2 to Level 3 AI interaction is as much a psychological shift for the user as it is a technological upgrade for the system.\n\nTo help a reader unpack this transition and write a deeply grounded, analytical essay, here is a structured series of coaching prompts designed to guide their reflection and outline:",
+                phases: [
+                    {
+                        title: "Phase 1: Analyzing the Technical & Conceptual Transition (Level 2 vs. Level 3)",
+                        intro: "These prompts help the writer clearly define the boundary line between building and delegating.",
+                        points: [
+                            "<strong>Defining the \"Builder\" (Level 2):</strong> How do you define Level 2 interaction based on who is doing the actual \"thinking\"? In a Level 2 environment like building the bookmark dashboard, who makes the decisions, who guides the process step-by-step, and what is the AI's primary role?",
+                            "<strong>Defining the \"Agent\" (Level 3):</strong> What are the three core pillars that transform a tool into an autonomous agent (hint: think about processes, decisions, and assumptions)? How does the AI react when things do not go as expected during execution?",
+                            "<strong>The Power of the Prompt:</strong> How does the way you prompt the AI change between Level 2 and Level 3? (Contrast telling the AI how to do a task step-by-step with describing a goal and letting the AI figure out the execution map)."
+                        ]
+                    },
+                    {
+                        title: "Phase 2: Exploring the Shift in User Persona (Micromanager to High-Level Director)",
+                        intro: "These prompts challenge the writer to analyze the psychological and operational shift in the human-machine relationship.",
+                        points: [
+                            "<strong>The Employee Analogy:</strong> Consider the video's analogy of managing a brand-new employee versus trusting an experienced one. How does \"micromanaging\" an AI (Level 2) limit what you can achieve compared to \"trusting\" it to solve problems (Level 3)?",
+                            "<strong>The Director's Guardrails:</strong> As a high-level director, you no longer write the step-by-step instructions. Instead, you establish context and guardrails. How does setting up a system onboarding file like claude.md represent this shift in governance?",
+                            "<strong>Clarification as a Management Tool:</strong> Why is an agent's ability to ask clarifying questions before starting a complex task a hallmark of Level 3 behavior? How does this check-in protect the director from \"mediocre output\" and wasted time?"
+                        ]
+                    },
+                    {
+                        title: "Phase 3: Evaluating the Implications for Productivity",
+                        intro: "These prompts push the writer to critically evaluate the concrete benefits and limitations of agentic workflows.",
+                        points: [
+                            "<strong>Efficiency and \"Contextual Scaling\":</strong> How do features like \"automatic memory\" and modular workflow files (like research_report.md) save \"hours of frustration\" and prevent you from repeating your preferences?",
+                            "<strong>The Velocity of Iteration:</strong> In Level 3, when a deliverable isn't quite right, you don't start over. How does providing \"targeted feedback\" to an agent that builds on existing context compare to the manual revisions required in Level 2?",
+                            "<strong>The Human Oversight Reality Check:</strong> The video notes that even high-performing models can struggle with complex, real-world tasks, achieving a success rate where \"human oversight isn't optional yet.\" How does this reality check shape your definition of a \"high-level director\"? Why must the director remain an active pilot rather than a completely passive observer?"
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 2,
+                title: "Question 2: Anatomy of an Effective claude.md",
+                subtitle: "Deconstructing core components to eliminate generic garbage outputs",
+                prompt: "Describe the essential components of a claude.md file (Project Context, About Me, Rules, and Project Structure). Explain how each section contributes to reducing \"generic garbage\" output and improving AI alignment.",
+                intro: "As you sit down to answer this question, think of claude.md not just as a file on your hard drive, but as the genetic code of your AI agent. It is the onboarding manual that takes a brand-new, highly capable \"employee\" and instantly briefs them on your culture, your rules, and your workspace. Without it, you are throwing your agent into a vacuum.\n\nTo help you write an answer that is both structurally sound and deeply analytical, here is a series of coaching prompts designed to guide your reflection and help you organize your arguments:",
+                phases: [
+                    {
+                        title: "Phase 1: The Blueprint (Deconstructing the Four Core Sections)",
+                        intro: "To explain the \"anatomy\" of the file, you must first define each component and why it occupies a critical piece of the agent's startup memory.",
+                        points: [
+                            "<strong>Project Context - Defining the Mission:</strong> How does stating the broad purpose of your workspace (e.g., research, coding, or content creation) immediately focus Claude's analytical lens? Why does telling the agent what the space is for set a different baseline than starting a blank session?",
+                            "<strong>About Me - Forging the Persona:</strong> Think about your identity and your audience. If you tell the agent you create content for tech-savvy readers who hate jargon, how does that shape the vocabulary, tone, and complexity of its responses? How does this prevent the agent from sounding like a generic, overly academic textbook?",
+                            "<strong>Rules - Setting the Guardrails:</strong> Why are explicit behavioral boundaries (like \"bullet points over paragraphs\" or \"always site sources\") the most powerful lines in this file? If you mandate that the agent must always ask clarifying questions before starting a complex task, how does that protect you from a misaligned run?",
+                            "<strong>Project Structure - Mapping the Territory:</strong> Why is a clean directory map (e.g., /workflows, /output, /resources) essential for an autonomous agent? How does explicitly telling the agent where to save finished deliverables keep your workspace from devolving into a chaotic digital dump?"
+                        ]
+                    },
+                    {
+                        title: "Phase 2: The Core Analysis (How claude.md Fights \"Generic Garbage\")",
+                        intro: "An effective essay must contrast the \"before and after.\" Use these prompts to analyze the precise mechanics of how this file elevates output quality.",
+                        points: [
+                            "<strong>The Control Group (Without claude.md):</strong> What happens when you ask Claude to do a complex task in a folder without this file? Why does a standard, unaligned run yield a \"generic wall of text\" and a raw, unorganized \"data dump\"? What is missing in the agent's reasoning when it doesn't have local constraints?",
+                            "<strong>The Test Group (With claude.md):</strong> When you run the exact same prompt with the file active, how does the agent's behavior change in real-time? How does it go from being a passive text generator to an active partner that asks multiple clarifying questions, organizes data into structured bullet points, and saves files in their proper directories?",
+                            "<strong>The \"No Repeating Yourself\" Principle:</strong> How much time and mental energy do you waste when you have to type your stylistic preferences, file locations, and structural rules into every single chat prompt? How does claude.md automate this alignment process from the very first second a session boots up?"
+                        ]
+                    },
+                    {
+                        title: "Phase 3: The Advanced Synthesis (Alignment and Contextual Memory)",
+                        intro: "To write a standout essay, connect this basic file setup to the broader, cutting-edge mechanics of how Claude Code operates.",
+                        points: [
+                            "<strong>The 2-Minute Investment:</strong> Why is a simple, plain-English markdown file with zero programming code considered \"non-negotiable\" and \"the single most important thing you can set up\"? How does this 2-minute effort translate to \"saving hours of frustration\" later on?",
+                            "<strong>The Symbiosis with Automatic Memory:</strong> Claude Code has a feature called Automatic Memory that records lessons and preferences across sessions. How does claude.md serve as the permanent, unchanging anchor that works alongside this dynamic memory to make your agent smarter the longer you work in that folder?",
+                            "<strong>Plain English as a Strategic Asset:</strong> Every word in claude.md is plain English. Why does this lack of complex syntax make agentic workflows incredibly accessible? If you need to change your output format or add a new quality check, how does the simple act of editing a markdown text file demonstrate the ultimate power of Level 3 AI alignment?",
+                            "<strong>A Quick Tip for Your Answer Structure:</strong> To make your paper punchy, consider dividing it into three logical parts: 1. The Structural Map (walk through the 4 sections); 2. The Great Contrast (side-by-side analysis of behavior with/without the file); 3. The Alignment Paradigm (establishing a shared contract of style, rules, and folder safety)."
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 3,
+                title: "Question 3: The Importance of Planning in AI Workflows",
+                subtitle: "Evaluating Plan Mode & To-Do Lists in autonomous execution",
+                prompt: "Evaluate the utility of \"Plan Mode\" and the \"To-Do List\" features in Claude Code. Why is a \"plan first, build second\" philosophy critical when dealing with autonomous agents?",
+                intro: "As an AI apprentice learning to build autonomous agents in Claude Code, mastering the mechanics of planning is what separates amateur prompt-crafters from professional AI directors. When tackling this critical business question regarding the \"plan first, build second\" philosophy, you need to look past simple execution and think about how these features safeguard your workspace.\n\nTo help you construct a highly analytical, source-grounded response to this business issue, here is a series of coaching prompts designed to guide your reflection and structure your arguments:",
+                phases: [
+                    {
+                        title: "Phase 1: Evaluating the Technical Utility of the Tools",
+                        intro: "Before discussing the philosophy, you must master the practical mechanics of the tools. Use these prompts to analyze the direct utility of Plan Mode and To-Do Lists:",
+                        points: [
+                            "<strong>The \"Dry Run\" Mechanic:</strong> How does toggling Plan Mode via Shift + Tab change the fundamental behavior of Claude Code? Why is allowing the agent to think, organize, and structure its workflow without making any actual changes to your local files such a critical safety feature?",
+                            "<strong>The Power of Pre-Build Iteration:</strong> Think about the process of shaping a plan-like adding new requirements for key takeaways or recommendations before any markdown files are actually written. How does Plan Mode allow you to refine the agent's strategic approach while the cost of making changes is still zero?",
+                            "<strong>Deconstructing the To-Do List:</strong> When Claude Code generates a dynamic To-Do List for a multi-step workflow, what is it actually showing you? How does reading this checklist and the agent's real-time reasoning serve as your \"best tool\" to understand what is happening under the hood and catch mistakes before they snowball?"
+                        ]
+                    },
+                    {
+                        title: "Phase 2: Unpacking the \"Plan First, Build Second\" Philosophy",
+                        intro: "Now, connect the tools to the broader management mindset. Use these prompts to analyze the strategic risks of skipping the planning phase:",
+                        points: [
+                            "<strong>The Cost of Impatience:</strong> What are the exact consequences when an apprentice skips planning and jumps straight to execution? How easily can an autonomous agent \"go down the wrong path,\" and why does this lead to wasted time and disorganized folders?",
+                            "<strong>Transitioning from Micromanagement:</strong> At Level 2, you tell the AI exactly how to build something step-by-step. At Level 3, you describe a high-level goal and let the agent figure out the steps. How does a formal planning phase act as the \"bridge\" that allows you to transition from a micromanager to a director who trusts an experienced \"employee\"?",
+                            "<strong>The \"30-Second\" Rule of Thumb:</strong> The tutorial emphasizes that taking an extra 30 seconds to plan is \"well worth it\". How do you explain the business return on investment (ROI) of this tiny pause when dealing with complex, multi-file agentic tasks?"
+                        ]
+                    },
+                    {
+                        title: "Phase 3: Human Oversight and the Reality of Autonomous Systems",
+                        intro: "An excellent response to this business issue must acknowledge the technical boundaries of modern AI. Reflect on these prompts to analyze the human role:",
+                        points: [
+                            "<strong>The 45.7% Success Rate Reality Check:</strong> The video highlights a critical statistic: even the highest-performing models only succeed 45.7% of the time on real-world tasks. In light of this, why is human oversight \"not optional yet\"?",
+                            "<strong>The Active Pilot Persona:</strong> If human oversight is mandatory, how do Plan Mode and To-Do Lists empower you to be an active pilot rather than a passive observer? How do these features keep you firmly in control of the agent's trajectory without forcing you to manually write the underlying files yourself?",
+                            "<strong>The Ultimate Safety Net:</strong> How does having a clear plan set up the ability to utilize safety features like the Rollback tool? If an agent goes off-track, how does having documented steps make it easier to hover, undo file changes, rephrase your prompt, and try again?"
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 4,
+                title: "Question 4: Workflow Engineering vs. Plugin Reliance",
+                subtitle: "Debating recipes in markdown versus external tool reliance",
+                prompt: "The source argues that a well-written workflow is more powerful than any plugin. Debate this stance by exploring how clear instructions in plain English (markdown) allow an agent to utilize basic tools (like web search and file writing) more effectively.",
+                intro: "As an AI apprentice learning to build autonomous agents in Claude Code, mastering the relationship between workflow structure and tool usage is a critical milestone. This business question challenges you to look past the surface-level appeal of \"fancy tools\" and evaluate the core engine of any agentic system: the structured workflow.\n\nTo help you analyze this business issue deeply and construct a compelling, source-grounded response, here is a series of coaching prompts designed to guide your reflection, challenge your assumptions, and help you structure your arguments:",
+                phases: [
+                    {
+                        title: "Phase 1: Unpacking the Core Thesis (Workflow vs. Plugin)",
+                        intro: "To debate this stance, you first need to define what makes a workflow fundamentally different from a standard prompt or tool integration.",
+                        points: [
+                            "<strong>Defining the \"Magic\" of the Workflow:</strong> The tutorial notes that \"most people skip straight to the fancy tools and plugins,\" yet asserts that \"a well-written workflow with basic tools will outperform a sloppy prompt with every plug-in in the world\". What does this mean in practice? Why is the workflow considered the place \"where the magic lives\"?",
+                            "<strong>The \"Recipe\" Metaphor:</strong> Workflows are described as \"plain English files that describe a process step-by-step,\" acting like a recipe that the agent reads, follows, and adapts to dynamically. How does having a persistent \"recipe\" file elevate an agent's reasoning compared to simply pasting a long, one-off instruction set into a standard chat box?",
+                            "<strong>Plain English as a Developer Tool:</strong> In a workflow file, there is \"no code, no special syntax\". If you want the agent to change its behavior (e.g., adding a summary table, skipping questions, or changing output folders), you simply edit the plain English text. Why is this lack of code syntax a strategic advantage when aligning an agent to solve complex business problems?"
+                        ]
+                    },
+                    {
+                        title: "Phase 2: Analyzing Tool Execution (The Power of \"Basic\" Tools)",
+                        intro: "A key part of this business question is exploring how simple, built-in capabilities become powerful when directed by clear instructions. Reflect on these prompts to build your argument:",
+                        points: [
+                            "<strong>Surgical Use of Built-In Tools:</strong> Out of the box, Claude Code can read and write files, run terminal commands, and search the web without any extra setup or external API keys. When a workflow explicitly dictates how to use these tools (such as avoiding opinion-only blogs or restricting search results to the last 12 months), how does that prevent \"generic garbage\" outputs?",
+                            "<strong>Handling Ambiguity and Guardrails:</strong> Why are built-in error-handling rules in a workflow file-such as telling the agent to stop and ask the user to narrow a topic if it is too broad-more valuable than a plugin that simply fetches data? How does this \"check-in\" process ensure the tools are used effectively rather than generating wasted data dumps?",
+                            "<strong>Memory and Context Accumulation:</strong> As the agent executes a structured workflow, it reads your claude.md file, follows the workflow markdown, and builds its own \"automatic memory\" of your project over time. How does this continuous contextual alignment make basic file writing and editing incredibly precise during iterations, compared to plugins that start with a blank slate every session?"
+                        ]
+                    },
+                    {
+                        title: "Phase 3: Debating the Counter-Argument (When do Plugins Matter?)",
+                        intro: "To write a balanced, highly professional response to this business question, you must critically examine the limitations of relying solely on basic, built-in tools.",
+                        points: [
+                            "<strong>The Role of MCP (Model Context Protocol):</strong> While built-in tools are powerful, the video notes you can connect to external services like Gmail, Notion, and databases using MCP. How does this capability challenge the \"workflow is everything\" stance? Are there business problems that a brilliant workflow simply cannot solve without these external pipelines?",
+                            "<strong>The Synergy of Both Worlds:</strong> Instead of viewing this as a strict \"either/or\" debate, how can you argue that the most effective agentic system uses workflows as the brain and plugins/MCP integrations purely as the limbs? In this hybrid view, does the workflow still retain its status as the most important element of the architecture?"
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 5,
+                title: "Question 5: Iterative Refinement and Feedback Loops",
+                subtitle: "Managing surgical file edits and project context memory",
+                prompt: "Discuss how the agentic workflow handles changes, such as trimming executive summaries or adding comparison tables after a report is generated. How does the agent's ability to remember context differentiate it from standard chat-based AI?",
+                intro: "As an AI apprentice building your first agents in Claude Code, understanding how to manage iterative refinement is one of the most critical skills you will develop. In the real world, a deliverable is rarely perfect on the first run.\n\nTo help you dissect this business question and craft a highly analytical, source-grounded response, here is a series of coaching prompts designed to guide your reflection, challenge your assumptions, and help you structure your arguments:",
+                phases: [
+                    {
+                        title: "Phase 1: Analyzing Iterative Refinement & The \"Targeted Feedback\" Loop",
+                        intro: "Use these prompts to examine how the agent physically processes changes after a report has been created:",
+                        points: [
+                            "<strong>The Power of \"Surgical\" Edits:</strong> When you ask Claude Code to trim an executive summary down to three bullet points, how does its behavior differ from a standard AI? Why is the ability to make \"clean, targeted edits\" directly inside a file far more efficient than generating a completely new document from scratch?",
+                            "<strong>Contextual Asset Sifting:</strong> In the video, when Jamie asks the agent to add a comparison table of the top five tools, he doesn't provide the list of tools. How does the agent independently scan its own previous research, extract the relevant data, and build a formatted table entirely on its own?",
+                            "<strong>Targeted Feedback vs. Starting Over:</strong> Why is Jamie's advice-\"When the output isn't right, tell the agent specifically what to fix. Don't start over\"-such a vital guideline for an AI apprentice? How does this approach save valuable development time in a business pipeline?"
+                        ]
+                    },
+                    {
+                        title: "Phase 2: Contextual Memory vs. The Standard \"One-and-Done\" Chat",
+                        intro: "Reflect on these prompts to contrast Claude Code's advanced memory architecture with standard LLM interfaces:",
+                        points: [
+                            "<strong>The Level 1 \"One-and-Done\" Trap:</strong> How does standard chat-based AI (Level 1) handle conversation history? Why does this \"one and done\" model limit your ability to build complex, multi-stage projects where requirements evolve over time?",
+                            "<strong>The Defining Feature of an Agent:</strong> How does an agent's ability to \"remember the context\" and \"know the project\" change your relationship with the AI? What does it mean practically to have an assistant that \"builds on what's already there\" instead of forcing you to re-explain the project in every single prompt?",
+                            "<strong>Automatic Memory as a Strategic Asset:</strong> Beyond your onboarding claude.md file, how does Claude Code's automatic memory feature record lessons and project patterns across sessions? How does this dynamic memory ensure that the agent actually gets smarter and more aligned with your preferences the more you work in a folder?"
+                        ]
+                    },
+                    {
+                        title: "Phase 3: The Strategic Business Value of Level 3 Feedback Loops",
+                        intro: "Connect these mechanical features to broader business outcomes, efficiency, and human oversight:",
+                        points: [
+                            "<strong>Escaping Prompt Fatigue:</strong> In a professional content or research operation, how much time is lost to repeating preferences, re-formatting outputs, and manual copy-pasting? How does an iterative, memory-aware workflow solve this business pain point?",
+                            "<strong>The active pilot role in Level 3:</strong> We know that even the best models only succeed 45.7% of the time on complex, real-world tasks, meaning human oversight is mandatory. Why do tight, iterative feedback loops-combined with safety nets like the ability to roll back conversational turns to undo file edits-make you a highly effective \"high-level director\" rather than a manual builder?"
+                        ]
+                    }
+                ]
+            }
+        ];
+
+        function initQuiz() {
+            const container = document.getElementById('quiz-container');
+            if (!container) return;
+
+            container.innerHTML = quizData.map(q => {
+                const isMastered = masteredQuizItems.has(q.id);
+                const isOpen = openQuizCards.has(q.id);
+
+                return `
+                    <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs flex flex-col justify-between space-y-4 transition hover:border-slate-300 hover:shadow-md">
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold font-mono text-indigo-700 bg-indigo-50 border border-indigo-200 px-2.5 py-1 rounded-lg">
+                                    Question ${q.id}
+                                </span>
+                                <button onclick="toggleMastery(${q.id})" class="px-2.5 py-1 rounded-lg text-xs font-bold transition flex items-center gap-1.5 ${isMastered ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' : 'bg-slate-100 text-slate-600 hover:text-slate-900 border border-slate-200'}">
+                                    <i class="fa-solid ${isMastered ? 'fa-circle-check text-emerald-600' : 'fa-circle text-slate-400'}"></i>
+                                    ${isMastered ? 'Mastered' : 'Mark Mastered'}
+                                </button>
+                            </div>
+
+                            <h3 class="text-sm font-semibold text-slate-900 leading-snug flex items-start gap-2">
+                                <i class="fa-solid ${q.icon} text-purple-600 text-base shrink-0 mt-0.5"></i>
+                                <span>${q.question}</span>
+                            </h3>
+
+                            ${isOpen ? `
+                                <div class="space-y-2 pt-2 border-t border-slate-200 animate-fadeIn">
+                                    <div class="p-3 bg-indigo-50/80 border border-indigo-200 rounded-xl text-xs text-slate-800 leading-relaxed">
+                                        <p class="font-bold text-indigo-900 mb-1 flex items-center gap-1">
+                                            <i class="fa-solid fa-lightbulb text-amber-500"></i> Full Answer:
+                                        </p>
+                                        ${q.answer}
+                                    </div>
+                                    <div class="p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-[11px] text-slate-600 leading-normal">
+                                        <strong class="text-slate-800">Key Takeaway:</strong> ${q.summary}
+                                    </div>
+                                </div>
+                            ` : ''}
+                        </div>
+
+                        <button onclick="toggleQuizAnswer(${q.id})" class="w-full py-2 bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 rounded-xl transition flex items-center justify-center gap-2 border border-slate-300">
+                            <i class="fa-solid ${isOpen ? 'fa-eye-slash text-rose-600' : 'fa-eye text-indigo-600'}"></i>
+                            ${isOpen ? 'Hide Answer' : 'Reveal Answer Summary'}
+                        </button>
+                    </div>
+                `;
+            }).join('');
+
+            updateOverallProgress();
+        }
+
+        function toggleQuizAnswer(id) {
+            if (openQuizCards.has(id)) {
+                openQuizCards.delete(id);
+            } else {
+                openQuizCards.add(id);
+            }
+            initQuiz();
+        }
+
+        function toggleAllQuizAnswers() {
+            if (openQuizCards.size === quizData.length) {
+                openQuizCards.clear();
+            } else {
+                quizData.forEach(q => openQuizCards.add(q.id));
+            }
+            initQuiz();
+        }
+
+        function toggleMastery(id) {
+            if (masteredQuizItems.has(id)) {
+                masteredQuizItems.delete(id);
+                showToast(`Question ${id} removed from mastered items.`, "fa-circle-info");
+            } else {
+                masteredQuizItems.add(id);
+                showToast(`Question ${id} marked as Mastered!`, "fa-circle-check");
+            }
+            initQuiz();
+        }
+
+        function updateOverallProgress() {
+            const overallBar = document.getElementById('overall-progress');
+            const progressText = document.getElementById('progress-text');
+
+            if (!overallBar || !progressText) return;
+
+            const totalItems = quizData.length;
+            const masteredCount = masteredQuizItems.size;
+            const pct = Math.round((masteredCount / totalItems) * 100);
+
+            overallBar.style.width = `${pct}%`;
+            progressText.textContent = `${pct}%`;
+        }
+
+        function renderBizTabs() {
+            const header = document.getElementById('biz-tabs-header');
+            if (!header) return;
+
+            header.innerHTML = bizQuestions.map(q => `
+                <button onclick="switchBizTab(${q.id})" class="px-3.5 py-2 rounded-xl text-xs font-bold transition whitespace-nowrap flex items-center gap-2 ${activeBizTab === q.id ? 'bg-amber-500 text-white shadow-xs' : 'bg-white text-slate-600 hover:bg-slate-100 hover:text-slate-900 border border-slate-200'}">
+                    <i class="fa-solid fa-file-pen text-xs"></i>
+                    <span>Question ${q.id}</span>
+                </button>
+            `).join('');
+        }
+
+        function switchBizTab(tabNum) {
+            activeBizTab = tabNum;
+            modelAnswerRevealed = false;
+            openPhases.clear();
+            renderBizTabs();
+            renderBizTabContent();
+        }
+
+        function renderBizTabContent() {
+            const container = document.getElementById('biz-workspace');
+            if (!container) return;
+
+            const currentQ = bizQuestions.find(q => q.id === activeBizTab);
+            if (!currentQ) return;
+
+            container.innerHTML = `
+                <!-- Question Header -->
+                <div class="space-y-2 border-b border-slate-200 pb-4">
+                    <span class="px-2.5 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-amber-100 text-amber-900 border border-amber-300">
+                        ${currentQ.title}
+                    </span>
+                    <h3 class="text-lg sm:text-xl font-bold text-slate-900">${currentQ.subtitle}</h3>
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 text-xs sm:text-sm text-slate-800 leading-relaxed font-medium">
+                        <i class="fa-solid fa-quote-left text-amber-500 mr-2"></i> ${currentQ.prompt}
+                    </div>
+                </div>
+
+                <!-- User Essay Draft Textarea Box -->
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between">
+                        <label for="biz-draft-${currentQ.id}" class="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-2">
+                            <i class="fa-solid fa-keyboard text-amber-600"></i> Your Analysis & Response Draft:
+                        </label>
+                        <span class="text-[11px] text-slate-500 italic">Saved automatically in browser</span>
+                    </div>
+
+                    <textarea id="biz-draft-${currentQ.id}" rows="6" oninput="autoSaveBizDraft(${currentQ.id})" placeholder="Type your full analytical response or essay outline here..." class="w-full bg-slate-50 border border-slate-300 rounded-xl p-4 text-xs sm:text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-amber-500 focus:bg-white focus:ring-1 focus:ring-amber-500 font-sans leading-relaxed transition-colors shadow-xs"></textarea>
+
+                    <!-- Draft Control Action Buttons -->
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button onclick="saveBizDraft(${currentQ.id})" class="px-3.5 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold transition flex items-center gap-1.5 shadow-xs">
+                                <i class="fa-solid fa-floppy-disk"></i> Save Draft
+                            </button>
+                            <button onclick="downloadBizDraft(${currentQ.id})" class="px-3.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold border border-slate-300 transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-download text-amber-600"></i> Download .txt
+                            </button>
+                            <button onclick="copyBizDraft(${currentQ.id})" class="px-3.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold border border-slate-300 transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-copy text-indigo-600"></i> Copy Text
+                            </button>
+                        </div>
+
+                        <button onclick="clearBizDraft(${currentQ.id})" class="px-3.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold border border-rose-200 transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-trash"></i> Clear Draft
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Model Answer Reveal Section -->
+                <div class="pt-6 border-t border-slate-200 space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h4 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+                                <i class="fa-solid fa-list-check text-amber-600"></i> Considerations When Answering
+                            </h4>
+                            <p class="text-xs text-slate-500">Compare your response against structured analytical phases from the study guide document.</p>
+                        </div>
+                        <button onclick="toggleBizAnswerReveal(${currentQ.id})" class="px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 ${modelAnswerRevealed ? 'bg-slate-100 text-slate-700 border border-slate-300' : 'bg-gradient-to-r from-amber-500 to-amber-600 text-white shadow-xs'}">
+                            <i class="fa-solid ${modelAnswerRevealed ? 'fa-eye-slash' : 'fa-eye'}"></i>
+                            ${modelAnswerRevealed ? 'Hide Considerations When Answering' : 'Considerations When Answering'}
+                        </button>
+                    </div>
+
+                    <!-- Revealed Answer Drawer with Incremental Phase Accordions -->
+                    ${modelAnswerRevealed ? `
+                        <div class="space-y-4 pt-3 animate-fadeIn">
+                            ${currentQ.intro ? `
+                                <div class="bg-indigo-50 border border-indigo-200 p-4 rounded-xl text-xs sm:text-sm text-slate-800 leading-relaxed space-y-2">
+                                    <p class="font-bold text-indigo-900 flex items-center gap-1.5">
+                                        <i class="fa-solid fa-compass text-amber-600"></i> Answer Guidance & Coaching Overview:
+                                    </p>
+                                    <p class="whitespace-pre-line text-slate-700">${currentQ.intro}</p>
+                                </div>
+                            ` : ''}
+
+                            <div class="text-xs text-slate-500 italic">
+                                Click on each phase below to expand analysis step-by-step:
+                            </div>
+
+                            ${currentQ.phases.map((phase, idx) => {
+                                const phaseNum = idx + 1;
+                                const isPhaseOpen = openPhases.has(phaseNum);
+
+                                return `
+                                    <div class="border border-slate-200 rounded-xl overflow-hidden bg-white shadow-xs">
+                                        <button onclick="toggleBizPhaseAccordion(${phaseNum})" class="w-full px-4 py-3 text-left font-semibold text-xs sm:text-sm text-amber-900 flex items-center justify-between bg-slate-50 hover:bg-slate-100 transition">
+                                            <span class="flex items-center gap-2">
+                                                <i class="fa-solid ${isPhaseOpen ? 'fa-folder-open' : 'fa-folder'} text-amber-600"></i>
+                                                ${phase.title}
+                                            </span>
+                                            <i class="fa-solid ${isPhaseOpen ? 'fa-chevron-up' : 'fa-chevron-down'} text-slate-500 text-xs"></i>
+                                        </button>
+
+                                        ${isPhaseOpen ? `
+                                            <div class="p-4 space-y-3 border-t border-slate-200 text-xs sm:text-sm text-slate-700 leading-relaxed bg-white">
+                                                ${phase.intro ? `<p class="text-xs text-slate-500 italic mb-2">${phase.intro}</p>` : ''}
+                                                <ul class="space-y-3 list-none">
+                                                    ${phase.points.map(pt => `
+                                                        <li class="flex items-start gap-2.5">
+                                                            <i class="fa-solid fa-angle-right text-amber-600 text-xs mt-1 shrink-0"></i>
+                                                            <div>${pt}</div>
+                                                        </li>
+                                                    `).join('')}
+                                                </ul>
+                                            </div>
+                                        ` : ''}
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+
+            // Restore saved text into text area
+            loadBizDraft(currentQ.id);
+        }
+
+        function toggleBizAnswerReveal(tabNum) {
+            modelAnswerRevealed = !modelAnswerRevealed;
+            if (modelAnswerRevealed) {
+                // Default expand ONLY Phase 1
+                openPhases.clear();
+                openPhases.add(1);
+            }
+            renderBizTabContent();
+        }
+
+        function toggleBizPhaseAccordion(phaseNum) {
+            if (openPhases.has(phaseNum)) {
+                openPhases.clear();
+            } else {
+                openPhases.clear();
+                openPhases.add(phaseNum);
+            }
+            renderBizTabContent();
+        }
+
+        /* LOCAL STORAGE & DRAFT MANAGERS */
+        function autoSaveBizDraft(tabNum) {
+            const textarea = document.getElementById(`biz-draft-${tabNum}`);
+            if (textarea) {
+                localStorage.setItem(`biz_draft_${tabNum}`, textarea.value);
+            }
+        }
+
+        function saveBizDraft(tabNum) {
+            autoSaveBizDraft(tabNum);
+            showToast("Draft saved to browser local storage!", "fa-floppy-disk");
+        }
+
+        function loadBizDraft(tabNum) {
+            const textarea = document.getElementById(`biz-draft-${tabNum}`);
+            if (textarea) {
+                const saved = localStorage.getItem(`biz_draft_${tabNum}`);
+                if (saved !== null) {
+                    textarea.value = saved;
+                }
+            }
+        }
+
+        function loadBizDrafts() {
+            for (let i = 1; i <= 5; i++) {
+                loadBizDraft(i);
+            }
+        }
+
+        function downloadBizDraft(tabNum) {
+            const textarea = document.getElementById(`biz-draft-${tabNum}`);
+            const text = textarea ? textarea.value : "";
+            if (!text.trim()) {
+                showToast("Cannot download an empty draft!", "fa-triangle-exclamation");
+                return;
+            }
+
+            const element = document.createElement("a");
+            const file = new Blob([text], {type: 'text/plain'});
+            element.href = URL.createObjectURL(file);
+            element.download = `Business_Question_${tabNum}_Draft.txt`;
+            document.body.appendChild(element);
+            element.click();
+            document.body.removeChild(element);
+
+            showToast(`Downloaded Question ${tabNum} draft as .txt`, "fa-download");
+        }
+
+        function copyBizDraft(tabNum) {
+            const textarea = document.getElementById(`biz-draft-${tabNum}`);
+            if (textarea && textarea.value) {
+                textarea.select();
+                document.execCommand('copy');
+                showToast("Draft copied to clipboard!", "fa-copy");
+            } else {
+                showToast("Draft is empty!", "fa-triangle-exclamation");
+            }
+        }
+
+        function clearBizDraft(tabNum) {
+            if (confirm(`Are you sure you want to clear your draft for Question ${tabNum}?`)) {
+                localStorage.removeItem(`biz_draft_${tabNum}`);
+                const textarea = document.getElementById(`biz-draft-${tabNum}`);
+                if (textarea) textarea.value = "";
+                showToast("Draft cleared.", "fa-trash");
+            }
+        }
+
+        /* ------------------------------------------------------------------
+           PART 3: DRAG & DROP GLOSSARY MATCHING CONTROLLERS
+        ------------------------------------------------------------------ */
+        function initGlossaryMatching() {
+            termOrder = [...glossaryData].sort(() => Math.random() - 0.5);
+            targetOrder = [...glossaryData].sort(() => Math.random() - 0.5);
+            matchedPairs.clear();
+            renderGlossaryMatching();
+        }
+
+        function resetGlossaryMatching() {
+            matchedPairs.clear();
+            renderGlossaryMatching();
+            showToast("Glossary activity reset!", "fa-rotate-right");
+        }
+
+        function shuffleGlossaryTerms() {
+            termOrder = [...glossaryData].sort(() => Math.random() - 0.5);
+            renderGlossaryMatching();
+            showToast("Key terms pool shuffled!", "fa-shuffle");
+        }
+
+        function renderGlossaryMatching() {
+            const container = document.getElementById('glossary-matching-board');
+            const matchScoreEl = document.getElementById('match-score');
+            const matchingProgressBar = document.getElementById('matching-progress-bar');
+            const statusBadge = document.getElementById('matching-status-badge');
+
+            if (!container) return;
+
+            const totalCount = glossaryData.length;
+            const matchedCount = matchedPairs.size;
+            const percentage = Math.round((matchedCount / totalCount) * 100);
+
+            if (matchScoreEl) matchScoreEl.textContent = `${matchedCount} / ${totalCount}`;
+            if (matchingProgressBar) matchingProgressBar.style.width = `${percentage}%`;
+            
+            if (statusBadge) {
+                if (matchedCount === totalCount) {
+                    statusBadge.textContent = "Completed!";
+                    statusBadge.className = "px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800 border border-emerald-300";
+                } else {
+                    statusBadge.textContent = "In Progress";
+                    statusBadge.className = "px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-slate-100 text-slate-600 border border-slate-300";
+                }
+            }
+
+            container.innerHTML = `
+                <!-- LEFT COLUMN: Draggable Terms Pool -->
+                <div class="lg:col-span-5 space-y-3">
+                    <div class="flex items-center justify-between text-xs text-slate-500 font-semibold uppercase tracking-wider px-1">
+                        <span><i class="fa-solid fa-hand-pointer text-pink-600 mr-1.5"></i> Draggable Terms</span>
+                        <span>${totalCount - matchedCount} Remaining</span>
+                    </div>
+
+                    <div id="terms-pool" class="space-y-3 bg-slate-100/70 border border-slate-200 p-4 rounded-2xl min-h-[420px]">
+                        ${termOrder.map(item => {
+                            const isMatched = matchedPairs.has(item.id);
+                            if (isMatched) return '';
+
+                            return `
+                                <div id="drag-${item.id}" 
+                                     data-term-id="${item.id}"
+                                     onpointerdown="startDragTerm(event, '${item.id}')"
+                                     class="draggable-card bg-white hover:bg-slate-50 text-slate-800 p-3.5 rounded-xl border border-slate-200 shadow-md cursor-grab active:cursor-grabbing select-none transition-all flex items-center justify-between gap-3 group touch-none hover:border-pink-300 hover:shadow-lg">
+                                    <div class="flex items-center gap-3">
+                                        <div class="p-2 bg-pink-50 text-pink-600 rounded-lg shrink-0 group-hover:scale-110 transition-transform border border-pink-100">
+                                            <i class="fa-solid ${item.icon}"></i>
+                                        </div>
+                                        <span class="text-xs sm:text-sm font-bold text-slate-900">${item.term}</span>
+                                    </div>
+                                    <i class="fa-solid fa-grip-vertical text-slate-400 text-xs"></i>
+                                </div>
+                            `;
+                        }).join('')}
+
+                        ${matchedCount === totalCount ? `
+                            <div class="text-center py-12 space-y-3">
+                                <div class="w-12 h-12 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto text-xl border border-emerald-300 shadow-xs animate-bounce">
+                                    <i class="fa-solid fa-circle-check"></i>
+                                </div>
+                                <h4 class="text-base font-bold text-slate-900">All Terms Matched!</h4>
+                                <p class="text-xs text-slate-500">Excellent job! You have mastered all 10 glossary terms.</p>
+                                <button onclick="resetGlossaryMatching()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-xl transition shadow-xs">
+                                    Play Again
+                                </button>
+                            </div>
+                        ` : ''}
+                    </div>
+                </div>
+
+                <!-- RIGHT COLUMN: Target Definitions Slots -->
+                <div class="lg:col-span-7 space-y-3">
+                    <div class="flex items-center justify-between text-xs text-slate-500 font-semibold uppercase tracking-wider px-1">
+                        <span><i class="fa-solid fa-bullseye text-indigo-600 mr-1.5"></i> Matching Definitions</span>
+                        <span>Drop Target Area</span>
+                    </div>
+
+                    <div class="space-y-3">
+                        ${targetOrder.map(target => {
+                            const isMatched = matchedPairs.has(target.id);
+
+                            return `
+                                <div data-target-id="${target.id}" 
+                                     class="drop-target transition-all border rounded-2xl p-4 flex flex-col gap-2 ${isMatched ? 'bg-emerald-50/80 border-emerald-300 text-slate-800' : 'bg-white border-slate-200 text-slate-700 hover:border-slate-300 hover:shadow-xs'}">
+                                    <p class="text-xs sm:text-sm leading-relaxed">${target.definition}</p>
+                                    
+                                    <div class="pt-2 border-t border-slate-100 flex items-center justify-between">
+                                        <span class="text-[10px] uppercase font-bold tracking-wider text-slate-400">Target Slot</span>
+                                        ${isMatched ? `
+                                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-emerald-100 text-emerald-800 border border-emerald-300 text-xs font-bold animate-fadeIn">
+                                                <i class="fa-solid ${target.icon}"></i> ${target.term} <i class="fa-solid fa-check text-emerald-600 ml-1"></i>
+                                            </span>
+                                        ` : `
+                                            <span class="text-[11px] text-slate-400 italic flex items-center gap-1">
+                                                <i class="fa-solid fa-arrow-down-left-and-arrow-up-right-to-center text-[10px]"></i> Drop matching term here
+                                            </span>
+                                        `}
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        /* POINTER DRAG & DROP WITH SNAP-BACK ANIMATION */
+        function startDragTerm(e, termId) {
+            if (matchedPairs.has(termId)) return;
+
+            const card = document.getElementById(`drag-${termId}`);
+            if (!card) return;
+
+            activeDragCard = card;
+            card.setPointerCapture(e.pointerId);
+
+            dragInitialX = e.clientX;
+            dragInitialY = e.clientY;
+
+            card.style.zIndex = '1000';
+            card.style.transition = 'none';
+
+            card.onpointermove = (pe) => handlePointerMove(pe, card);
+            card.onpointerup = (pe) => handlePointerUp(pe, termId, card);
+        }
+
+        function handlePointerMove(e, card) {
+            if (!activeDragCard) return;
+
+            const dx = e.clientX - dragInitialX;
+            const dy = e.clientY - dragInitialY;
+
+            card.style.transform = `translate(${dx}px, ${dy}px) scale(1.05)`;
+
+            const dropTarget = getDropTargetUnderPoint(e.clientX, e.clientY);
+            document.querySelectorAll('.drop-target').forEach(dt => {
+                dt.classList.remove('ring-2', 'ring-pink-500', 'bg-pink-50');
+            });
+            if (dropTarget) {
+                dropTarget.classList.add('ring-2', 'ring-pink-500', 'bg-pink-50');
+            }
+        }
+
+        function handlePointerUp(e, termId, card) {
+            if (!activeDragCard) return;
+
+            card.releasePointerCapture(e.pointerId);
+            card.onpointermove = null;
+            card.onpointerup = null;
+
+            document.querySelectorAll('.drop-target').forEach(dt => {
+                dt.classList.remove('ring-2', 'ring-pink-500', 'bg-pink-50');
+            });
+
+            const dropTarget = getDropTargetUnderPoint(e.clientX, e.clientY);
+            const targetId = dropTarget ? dropTarget.dataset.targetId : null;
+
+            if (dropTarget && targetId === termId) {
+                matchedPairs.set(termId, true);
+                showToast("Correct Match!", "fa-circle-check");
+                renderGlossaryMatching();
+            } else {
+                card.style.transition = 'transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275)';
+                card.style.transform = 'translate(0px, 0px) scale(1)';
+                
+                if (dropTarget && targetId !== termId) {
+                    showToast("Incorrect match! Snapping back...", "fa-triangle-exclamation");
+                }
+
+                setTimeout(() => {
+                    if (card) {
+                        card.style.zIndex = '1';
+                        card.style.transition = '';
+                        card.style.transform = '';
+                    }
+                }, 400);
+            }
+
+            activeDragCard = null;
+        }
+
+        function getDropTargetUnderPoint(x, y) {
+            const elements = document.elementsFromPoint(x, y);
+            for (let el of elements) {
+                const target = el.closest('.drop-target');
+                if (target) return target;
+            }
+            return null;
+        }
+
+        /* UTILITY TOAST NOTIFICATION */
+        function showToast(msg, iconClass = "fa-circle-check") {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toast-msg');
+            const toastIcon = document.getElementById('toast-icon');
+
+            if (!toast || !toastMsg || !toastIcon) return;
+
+            toastMsg.textContent = msg;
+            toastIcon.className = `fa-solid ${iconClass} text-base text-emerald-400`;
+
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // Initialize Application on Window Load
+        window.addEventListener('DOMContentLoaded', () => {
+            initQuiz();
+            renderBizTabs();
+            renderBizTabContent();
+            loadBizDrafts();
+            initGlossaryMatching();
+        });
+    </script>
+</body>
+</html>
